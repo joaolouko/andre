@@ -32,6 +32,10 @@ export const espacoService = {
     const response = await api.get<Espaco>(`/espacos/${id}`);
     return response.data;
   },
+  async getByNome(nome: string): Promise<Espaco[]> {
+    const response = await api.get<Espaco[]>(`/espacos/nome/${encodeURIComponent(nome)}`);
+    return response.data;
+  },
   async create(data: EspacoFormData): Promise<Espaco> {
     const response = await api.post<Espaco>("/espacos", data);
     return response.data;

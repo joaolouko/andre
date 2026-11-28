@@ -1,7 +1,10 @@
 import api from "../api";
 import type { Usuario } from "./usuarioService";
 
-export type AuthUser = Pick<Usuario, "id" | "name" | "email" | "role" | "phone" | "cpf_cnpj" | "company_id" | "created_at">;
+export type AuthUser = Pick<
+  Usuario,
+  "id" | "name" | "email" | "role" | "phone" | "cpf_cnpj" | "company_id" | "created_at"
+>;
 
 export interface LoginResponse {
   mensagem?: string;

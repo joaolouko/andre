@@ -32,25 +32,17 @@ export default function StatCard({
   const content = (
     <div className="flex flex-col p-6 bg-white rounded-xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow relative overflow-hidden group">
       <div className="flex items-center justify-between mb-4">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          {title}
-        </span>
-        <div
-          className={`flex items-center justify-center w-11 h-11 rounded-lg border ${colorStyles}`}
-        >
+        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{title}</span>
+        <div className={`flex items-center justify-center w-11 h-11 rounded-lg border ${colorStyles}`}>
           <Icon size={22} />
         </div>
       </div>
 
       <div className="flex items-baseline gap-2">
-        <span className="text-3xl font-extrabold text-slate-800 tracking-tight">
-          {value}
-        </span>
+        <span className="text-3xl font-extrabold text-slate-800 tracking-tight">{value}</span>
       </div>
 
-      {description && (
-        <p className="text-xs text-slate-500 mt-1">{description}</p>
-      )}
+      {description && <p className="text-xs text-slate-500 mt-1">{description}</p>}
 
       {href && (
         <div className="flex items-center gap-1.5 text-xs font-medium text-blue-600 mt-4 group-hover:translate-x-1 transition-transform">
@@ -67,4 +59,3 @@ export default function StatCard({
 
   return content;
 }
-

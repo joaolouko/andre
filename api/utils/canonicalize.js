@@ -28,16 +28,22 @@ async function user(input, { requirePassword = false } = {}) {
     const out = {
         id: input.id,
         name,
-        email: String(value(input, 'email') || '').trim().toLowerCase(),
-        role: value(input, 'role') || (String(input.email || '').toLowerCase() === 'joao@email.com' ? 'ADMIN' : 'CLIENT'),
+        email: String(value(input, 'email') || '')
+            .trim()
+            .toLowerCase(),
+        role:
+            value(input, 'role') || (String(input.email || '').toLowerCase() === 'joao@email.com' ? 'ADMIN' : 'CLIENT'),
         cpf_cnpj: value(input, 'cpf_cnpj', 'cpfCnpj') ?? null,
         _email_key: emailKey(value(input, 'email')),
         _cpf_cnpj_key: identityKey(value(input, 'cpf_cnpj', 'cpfCnpj')),
         company_id: value(input, 'company_id', 'empresaId') ?? null,
         phone: value(input, 'phone', 'telefone') ?? null,
-        created_at: value(input, 'created_at', 'createdAt') ? asDate(value(input, 'created_at', 'createdAt')) : new Date()
+        created_at: value(input, 'created_at', 'createdAt')
+            ? asDate(value(input, 'created_at', 'createdAt'))
+            : new Date()
     };
-    if (rawPassword !== undefined && rawPassword !== null && rawPassword !== '') out.password_hash = await hashIfNeeded(String(rawPassword));
+    if (rawPassword !== undefined && rawPassword !== null && rawPassword !== '')
+        out.password_hash = await hashIfNeeded(String(rawPassword));
     else if (requirePassword) throw new Error('Senha obrigatória para criar usuário');
     return out;
 }
@@ -51,7 +57,9 @@ function company(input) {
         _cnpj_key: cnpjKey(value(input, 'cnpj')),
         phone: value(input, 'phone', 'telefone'),
         email: value(input, 'email') ? String(value(input, 'email')).trim().toLowerCase() : null,
-        created_at: value(input, 'created_at', 'createdAt') ? asDate(value(input, 'created_at', 'createdAt')) : new Date()
+        created_at: value(input, 'created_at', 'createdAt')
+            ? asDate(value(input, 'created_at', 'createdAt'))
+            : new Date()
     };
 }
 function space(input) {
@@ -62,7 +70,15 @@ function space(input) {
         type: value(input, 'type') || 'MEETING_ROOM',
         capacity: value(input, 'capacity', 'capacidade'),
         description: value(input, 'description', 'descricao') || '',
-        equipment: Array.isArray(value(input, 'equipment', 'equipamentos')) ? [...new Set(value(input, 'equipment', 'equipamentos').map((item) => String(item).trim()).filter(Boolean))] : [],
+        equipment: Array.isArray(value(input, 'equipment', 'equipamentos'))
+            ? [
+                  ...new Set(
+                      value(input, 'equipment', 'equipamentos')
+                          .map((item) => String(item).trim())
+                          .filter(Boolean)
+                  )
+              ]
+            : [],
         is_active: value(input, 'is_active', 'isActive') ?? true,
         company_id: value(input, 'company_id', 'empresaId') ?? null
     };
@@ -70,7 +86,11 @@ function space(input) {
 function availability(input) {
     const validOn = value(input, 'valid_on', 'validOn', 'data') ?? null;
     const day = value(input, 'day_of_week', 'dayOfWeek');
-    const dayOfWeek = validOn ? new Date(`${validOn}T00:00:00Z`).getUTCDay() : (day === undefined ? undefined : Number(day));
+    const dayOfWeek = validOn
+        ? new Date(`${validOn}T00:00:00Z`).getUTCDay()
+        : day === undefined
+          ? undefined
+          : Number(day);
     return {
         id: input.id,
         space_id: value(input, 'space_id', 'spaceId', 'espacoId'),
@@ -82,13 +102,29 @@ function availability(input) {
     };
 }
 function normalizeStatus(status) {
-    const s = String(status || 'PENDING').trim().toUpperCase();
-    const map = { CONFIRMADA: 'APPROVED', CONFIRMADO: 'APPROVED', APROVADA: 'APPROVED', APROVADO: 'APPROVED', PENDENTE: 'PENDING', REJEITADA: 'REJECTED', REJEITADO: 'REJECTED', CANCELADA: 'CANCELLED', CANCELADO: 'CANCELLED' };
+    const s = String(status || 'PENDING')
+        .trim()
+        .toUpperCase();
+    const map = {
+        CONFIRMADA: 'APPROVED',
+        CONFIRMADO: 'APPROVED',
+        APROVADA: 'APPROVED',
+        APROVADO: 'APPROVED',
+        PENDENTE: 'PENDING',
+        REJEITADA: 'REJECTED',
+        REJEITADO: 'REJECTED',
+        CANCELADA: 'CANCELLED',
+        CANCELADO: 'CANCELLED'
+    };
     return map[s] || s;
 }
 function reservation(input) {
-    const start = value(input, 'start_datetime', 'startDatetime') ?? oldDateTime(value(input, 'data', 'date'), value(input, 'horaInicio', 'start_time'));
-    const end = value(input, 'end_datetime', 'endDatetime') ?? oldDateTime(value(input, 'data', 'date'), value(input, 'horaFim', 'end_time'));
+    const start =
+        value(input, 'start_datetime', 'startDatetime') ??
+        oldDateTime(value(input, 'data', 'date'), value(input, 'horaInicio', 'start_time'));
+    const end =
+        value(input, 'end_datetime', 'endDatetime') ??
+        oldDateTime(value(input, 'data', 'date'), value(input, 'horaFim', 'end_time'));
     return {
         id: input.id,
         space_id: value(input, 'space_id', 'spaceId', 'espacoId'),
@@ -97,7 +133,9 @@ function reservation(input) {
         end_datetime: end === undefined ? undefined : asDate(end),
         status: normalizeStatus(value(input, 'status')),
         rejection_reason: value(input, 'rejection_reason', 'rejectionReason', 'motivoRejeicao') ?? null,
-        created_at: value(input, 'created_at', 'createdAt') ? asDate(value(input, 'created_at', 'createdAt')) : new Date()
+        created_at: value(input, 'created_at', 'createdAt')
+            ? asDate(value(input, 'created_at', 'createdAt'))
+            : new Date()
     };
 }
 module.exports = { value, has, user, company, space, availability, reservation, normalizeStatus, asDate, hashIfNeeded };

@@ -62,6 +62,10 @@ export const reservaService = {
     const response = await api.put<Reserva>(`/reservas/${id}`, data);
     return response.data;
   },
+  async cancel(id: number): Promise<Reserva> {
+    const response = await api.post<Reserva>(`/reservas/${id}/cancel`, {});
+    return response.data;
+  },
   async delete(id: number): Promise<{ mensagem: string }> {
     const response = await api.delete<{ mensagem: string }>(`/reservas/${id}`);
     return response.data;

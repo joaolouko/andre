@@ -4,7 +4,14 @@ const Usuario = require('../models/Usuario');
 const Empresa = require('../models/Empresa');
 const Espaco = require('../models/Espaco');
 const Disponibilidade = require('../models/Disponibilidade');
-const { emailKey, identityKey, cnpjKey, spaceNameKey, availabilityQuery, ensureNoDuplicate } = require('../utils/uniqueKeys');
+const {
+    emailKey,
+    identityKey,
+    cnpjKey,
+    spaceNameKey,
+    availabilityQuery,
+    ensureNoDuplicate
+} = require('../utils/uniqueKeys');
 
 function indexNames(Model) {
     return Model.schema.indexes().map(([, options]) => options.name);
@@ -20,12 +27,31 @@ test('normalização ignora caixa/espaços e pontuação de CPF/CNPJ', () => {
 });
 
 test('disponibilidades usam chaves distintas para grade semanal e data específica', () => {
-    assert.deepEqual(availabilityQuery({ space_id: 3, day_of_week: 2, start_time: '09:00', end_time: '10:00', valid_on: null }), {
-        space_id: 3, valid_on: null, day_of_week: 2, start_time: '09:00', end_time: '10:00'
-    });
-    assert.deepEqual(availabilityQuery({ space_id: 3, day_of_week: 2, start_time: '09:00', end_time: '10:00', valid_on: '2026-11-17' }), {
-        space_id: 3, valid_on: '2026-11-17', start_time: '09:00', end_time: '10:00'
-    });
+    assert.deepEqual(
+        availabilityQuery({ space_id: 3, day_of_week: 2, start_time: '09:00', end_time: '10:00', valid_on: null }),
+        {
+            space_id: 3,
+            valid_on: null,
+            day_of_week: 2,
+            start_time: '09:00',
+            end_time: '10:00'
+        }
+    );
+    assert.deepEqual(
+        availabilityQuery({
+            space_id: 3,
+            day_of_week: 2,
+            start_time: '09:00',
+            end_time: '10:00',
+            valid_on: '2026-11-17'
+        }),
+        {
+            space_id: 3,
+            valid_on: '2026-11-17',
+            start_time: '09:00',
+            end_time: '10:00'
+        }
+    );
 });
 
 test('modelos declaram índices únicos de chave natural além do ID', () => {
@@ -39,14 +65,24 @@ test('modelos declaram índices únicos de chave natural além do ID', () => {
 
 test('verificação prévia exclui o próprio documento numa atualização', async () => {
     let received;
-    const Model = { exists: async (query) => { received = query; return null; } };
+    const Model = {
+        exists: async (query) => {
+            received = query;
+            return null;
+        }
+    };
     await ensureNoDuplicate(Model, { _email_key: 'ana@email.com' }, 'mongo-id', 'duplicado');
     assert.deepEqual(received, { _email_key: 'ana@email.com', _id: { $ne: 'mongo-id' } });
 });
 
 test('verificação prévia permite chaves compostas com null', async () => {
     let received;
-    const Model = { exists: async (query) => { received = query; return null; } };
+    const Model = {
+        exists: async (query) => {
+            received = query;
+            return null;
+        }
+    };
     await ensureNoDuplicate(Model, { company_id: null, _name_key: 'sala' }, null, 'duplicado');
     assert.deepEqual(received, { company_id: null, _name_key: 'sala' });
 });

@@ -32,6 +32,14 @@ export const usuarioService = {
     const response = await api.get<Usuario>(`/usuarios/${id}`);
     return response.data;
   },
+  async getByNome(nome: string): Promise<Usuario[]> {
+    const response = await api.get<Usuario[]>(`/usuarios/nome/${encodeURIComponent(nome)}`);
+    return response.data;
+  },
+  async getByDate(data: string): Promise<Usuario[]> {
+    const response = await api.get<Usuario[]>(`/usuarios/data/${data}`);
+    return response.data;
+  },
   async create(data: UsuarioFormData): Promise<Usuario> {
     const response = await api.post<Usuario>("/usuarios", data);
     return response.data;

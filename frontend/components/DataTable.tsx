@@ -43,10 +43,7 @@ export default function DataTable<T extends { id?: string | number }>({
       {/* Table Toolbar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 border-b border-slate-100 bg-white">
         <div className="relative flex-1 max-w-md">
-          <Search
-            size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-          />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
@@ -73,10 +70,7 @@ export default function DataTable<T extends { id?: string | number }>({
           <thead className="bg-slate-50/80 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
             <tr>
               {columns.map((col, idx) => (
-                <th
-                  key={idx}
-                  className={`px-6 py-3.5 ${col.className || ""}`}
-                >
+                <th key={idx} className={`px-6 py-3.5 ${col.className || ""}`}>
                   {col.header}
                 </th>
               ))}
@@ -88,9 +82,7 @@ export default function DataTable<T extends { id?: string | number }>({
                 <td colSpan={columns.length} className="px-6 py-12 text-center">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
-                    <span className="text-xs text-slate-400 font-medium">
-                      Carregando dados...
-                    </span>
+                    <span className="text-xs text-slate-400 font-medium">Carregando dados...</span>
                   </div>
                 </td>
               </tr>
@@ -102,9 +94,7 @@ export default function DataTable<T extends { id?: string | number }>({
                       <Inbox size={24} />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-700">
-                        {emptyMessage}
-                      </p>
+                      <p className="text-sm font-semibold text-slate-700">{emptyMessage}</p>
                       {searchQuery && (
                         <p className="text-xs text-slate-400 mt-1">
                           Nenhum resultado corresponde à busca &quot;{searchQuery}&quot;
@@ -125,20 +115,10 @@ export default function DataTable<T extends { id?: string | number }>({
               </tr>
             ) : (
               filteredData.map((row, rowIdx) => (
-                <tr
-                  key={row.id ?? rowIdx}
-                  className="hover:bg-slate-50/60 transition-colors"
-                >
+                <tr key={row.id ?? rowIdx} className="hover:bg-slate-50/60 transition-colors">
                   {columns.map((col, colIdx) => (
-                    <td
-                      key={colIdx}
-                      className={`px-6 py-4 ${col.className || ""}`}
-                    >
-                      {col.cell
-                        ? col.cell(row)
-                        : col.accessorKey
-                        ? String(row[col.accessorKey] ?? "")
-                        : null}
+                    <td key={colIdx} className={`px-6 py-4 ${col.className || ""}`}>
+                      {col.cell ? col.cell(row) : col.accessorKey ? String(row[col.accessorKey] ?? "") : null}
                     </td>
                   ))}
                 </tr>
@@ -155,10 +135,7 @@ export default function DataTable<T extends { id?: string | number }>({
             Exibindo {filteredData.length} de {data.length} registro(s)
           </span>
           {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="text-blue-600 hover:underline"
-            >
+            <button onClick={() => setSearchQuery("")} className="text-blue-600 hover:underline">
               Limpar filtro de busca
             </button>
           )}
@@ -167,4 +144,3 @@ export default function DataTable<T extends { id?: string | number }>({
     </div>
   );
 }
-

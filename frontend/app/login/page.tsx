@@ -38,8 +38,7 @@ export default function LoginPage() {
     try {
       await login(email.trim(), password);
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Falha na autenticação.";
+      const message = error instanceof Error ? error.message : "Falha na autenticação.";
       setErrorMessage(message);
     } finally {
       setIsLoading(false);
@@ -60,23 +59,15 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white font-bold text-2xl shadow-md mb-4">
             G
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">
-            Gestão de Espaços
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Entre com suas credenciais para acessar o painel
-          </p>
+          <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">Gestão de Espaços</h1>
+          <p className="text-sm text-slate-500 mt-1">Entre com suas credenciais para acessar o painel</p>
         </div>
 
         {/* Card */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-8">
           {errorMessage && (
             <div className="mb-6">
-              <Alert
-                type="error"
-                message={errorMessage}
-                onClose={() => setErrorMessage("")}
-              />
+              <Alert type="error" message={errorMessage} onClose={() => setErrorMessage("")} />
             </div>
           )}
 
@@ -86,10 +77,7 @@ export default function LoginPage() {
                 E-mail ou Usuário
               </label>
               <div className="relative">
-                <Mail
-                  size={18}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+                <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="email"
                   value={email}
@@ -107,10 +95,7 @@ export default function LoginPage() {
                 Senha
               </label>
               <div className="relative">
-                <Lock
-                  size={18}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+                <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="password"
                   value={password}
@@ -154,16 +139,10 @@ export default function LoginPage() {
               className="w-full flex items-center justify-between p-2.5 rounded-lg border border-blue-100 bg-blue-50/50 hover:bg-blue-50 transition-colors text-left"
             >
               <div>
-                <p className="text-xs font-semibold text-blue-900">
-                  joao@email.com
-                </p>
-                <p className="text-[11px] text-blue-700 font-mono">
-                  Senha: 123456
-                </p>
+                <p className="text-xs font-semibold text-blue-900">joao@email.com</p>
+                <p className="text-[11px] text-blue-700 font-mono">Senha: 123456</p>
               </div>
-              <span className="text-[11px] font-medium text-blue-600 underline">
-                Preencher
-              </span>
+              <span className="text-[11px] font-medium text-blue-600 underline">Preencher</span>
             </button>
           </div>
         </div>

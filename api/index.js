@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const { connectDatabase } = require('./config/database');
+const { seedDatabase } = require('./utils/seed');
 const errorHandler = require('./utils/errorHandler');
 const { authenticate, authorize } = require('./middleware/auth');
 const swaggerSpecSource = require('./swagger.json');
@@ -38,14 +39,25 @@ app.use((_req, res) => res.status(404).json({ mensagem: 'Rota não encontrada' }
 app.use(errorHandler);
 async function startServer() {
     await connectDatabase();
+    if (process.env.SEED_ON_START !== 'false') {
+        try {
+            await seedDatabase();
+        } catch (error) {
+            console.error(`Não foi possível carregar os dados de demonstração: ${error.message}`);
+        }
+    }
     return app.listen(port, () => {
         console.log(`Servidor rodando em http://localhost:${port}`);
         console.log(`Documentação Swagger em http://localhost:${port}/api-docs`);
     });
 }
-if (require.main === module) startServer().catch((error) => {
-    if (error.code === 'UNIQUE_CONSTRAINT_PRECHECK') console.error(error.message);
-    else console.error('Não foi possível iniciar a aplicação. Verifique se o MongoDB local está ativo e as configurações locais.');
-    process.exitCode = 1;
-});
+if (require.main === module)
+    startServer().catch((error) => {
+        if (error.code === 'UNIQUE_CONSTRAINT_PRECHECK') console.error(error.message);
+        else
+            console.error(
+                'Não foi possível iniciar a aplicação. Verifique se o MongoDB local está ativo e as configurações locais.'
+            );
+        process.exitCode = 1;
+    });
 module.exports = { app, startServer };

@@ -56,7 +56,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
     void restoreSession();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -80,7 +82,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  return <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

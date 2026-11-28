@@ -20,19 +20,30 @@ function toBusinessRange(rawFrom, rawTo) {
     return { start: first.start, end: last.end };
 }
 
-router.get('/', asyncHandler(async (req, res) => {
-    const range = toBusinessRange(req.query.from, req.query.to);
-    if (!range) return res.status(400).json({ mensagem: 'Informe from e to válidos em YYYY-MM-DD, com no máximo 62 dias.' });
-    const spaceId = req.query.space_id === undefined ? null : parsePositiveInteger(req.query.space_id);
-    if (req.query.space_id !== undefined && spaceId === null) return res.status(400).json({ mensagem: 'space_id inválido.' });
-    const filter = spaceId === null ? {} : { space_id: spaceId };
-    const [reservations, blocks, availabilities, spaces] = await Promise.all([
-        Reserva.find({ ...filter, start_datetime: { $lt: range.end }, end_datetime: { $gt: range.start } }).sort({ start_datetime: 1 }),
-        Bloqueio.find({ ...filter, start_datetime: { $lt: range.end }, end_datetime: { $gt: range.start } }).sort({ start_datetime: 1 }),
-        Disponibilidade.find(filter).sort({ space_id: 1, day_of_week: 1, start_time: 1 }),
-        Espaco.find(spaceId === null ? { is_active: true } : { id: spaceId })
-    ]);
-    return res.json({ from: req.query.from, to: req.query.to, reservations, blocks, availabilities, spaces });
-}));
+router.get(
+    '/',
+    asyncHandler(async (req, res) => {
+        const range = toBusinessRange(req.query.from, req.query.to);
+        if (!range)
+            return res
+                .status(400)
+                .json({ mensagem: 'Informe from e to válidos em YYYY-MM-DD, com no máximo 62 dias.' });
+        const spaceId = req.query.space_id === undefined ? null : parsePositiveInteger(req.query.space_id);
+        if (req.query.space_id !== undefined && spaceId === null)
+            return res.status(400).json({ mensagem: 'space_id inválido.' });
+        const filter = spaceId === null ? {} : { space_id: spaceId };
+        const [reservations, blocks, availabilities, spaces] = await Promise.all([
+            Reserva.find({ ...filter, start_datetime: { $lt: range.end }, end_datetime: { $gt: range.start } }).sort({
+                start_datetime: 1
+            }),
+            Bloqueio.find({ ...filter, start_datetime: { $lt: range.end }, end_datetime: { $gt: range.start } }).sort({
+                start_datetime: 1
+            }),
+            Disponibilidade.find(filter).sort({ space_id: 1, day_of_week: 1, start_time: 1 }),
+            Espaco.find(spaceId === null ? { is_active: true } : { id: spaceId })
+        ]);
+        return res.json({ from: req.query.from, to: req.query.to, reservations, blocks, availabilities, spaces });
+    })
+);
 
 module.exports = router;
