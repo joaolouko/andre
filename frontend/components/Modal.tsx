@@ -12,14 +12,7 @@ interface ModalProps {
   maxWidth?: "sm" | "md" | "lg" | "xl";
 }
 
-export default function Modal({
-  isOpen,
-  onClose,
-  title,
-  subtitle,
-  children,
-  maxWidth = "md",
-}: ModalProps) {
+export default function Modal({ isOpen, onClose, title, subtitle, children, maxWidth = "md" }: ModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -46,10 +39,7 @@ export default function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" onClick={onClose} />
 
       {/* Modal Dialog */}
       <div
@@ -58,9 +48,7 @@ export default function Modal({
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
           <div>
             <h3 className="text-base font-semibold text-slate-800">{title}</h3>
-            {subtitle && (
-              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
-            )}
+            {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
@@ -70,11 +58,8 @@ export default function Modal({
           </button>
         </div>
 
-        <div className="p-6 max-h-[calc(100vh-12rem)] overflow-y-auto">
-          {children}
-        </div>
+        <div className="p-6 max-h-[calc(100vh-12rem)] overflow-y-auto">{children}</div>
       </div>
     </div>
   );
 }
-

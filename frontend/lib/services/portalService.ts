@@ -34,7 +34,9 @@ export const portalService = {
     return response.data;
   },
   async getAvailability(spaceId: number, date: string): Promise<PortalAvailability> {
-    const response = await api.get<PortalAvailability>("/portal/availability", { params: { space_id: spaceId, date } });
+    const response = await api.get<PortalAvailability>("/portal/availability", {
+      params: { space_id: spaceId, date },
+    });
     return response.data;
   },
   async getReservations(): Promise<Reserva[]> {

@@ -50,14 +50,13 @@ No PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`. Abra `api/.en
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Guarde o resultado em `JWT_SECRET` no ficheiro `api/.env`; não o publique nem o envie para o repositório. As restantes configurações mantêm os valores locais do exemplo. Para a primeira execução, importe os dados de demonstração:
+Guarde o resultado em `JWT_SECRET` no ficheiro `api/.env`; não o publique nem o envie para o repositório. As restantes configurações mantêm os valores locais do exemplo. Inicie a API:
 
 ```bash
-npm run import-json
 npm run dev
 ```
 
-A importação é idempotente: cria os registos de amostra que ainda não existem e não substitui os registos já armazenados. Para executar em produção local, pode usar `npm start`.
+Ao iniciar, a API popula o banco automaticamente com os dados de demonstração de `api/data/*.json` (empresas, usuários, espaços, disponibilidades semanais e reservas). Nada é apagado ou substituído: os usuários de demonstração que faltarem são sempre criados, e as demais coleções só recebem dados se estiverem vazias. Para desligar esse comportamento, defina `SEED_ON_START=false` em `api/.env`. Para executar em produção local, pode usar `npm start`.
 
 - API: <http://localhost:3001>
 - Swagger UI: <http://localhost:3001/api-docs>
@@ -73,6 +72,7 @@ npm ci
 cp .env.example .env.local
 npm run dev
 ```
+
 No PowerShell, use `Copy-Item .env.example .env.local`. O exemplo aponta para `http://localhost:3001`; ajuste `NEXT_PUBLIC_API_URL` apenas se a API estiver noutra porta. A aplicação fica disponível em <http://localhost:3000>. Para um build de produção, use `npm run build` e depois `npm start`.
 
 ### Inicialização automática no Windows
@@ -81,28 +81,30 @@ Também pode executar `start-all.bat` ou `start-all.ps1` na raiz do projeto. O s
 
 ## Login de demonstração
 
-Depois de executar `npm run import-json` manualmente ou iniciar pelo `start-all.bat`/`start-all.ps1`, a base de dados de demonstração inclui contas para testar cada perfil:
+Assim que a API inicia, a base de dados de demonstração inclui contas para testar cada perfil:
 
-| Perfil | E-mail | Senha local |
-|---|---|---|
-| ADMIN | `joao@email.com` | `123456` |
-| CLIENT | `cliente.demo@email.com` | `123456` |
-| RECEPTION | `recepcao.demo@email.com` | `123456` |
+| Perfil    | E-mail                    | Senha local |
+| --------- | ------------------------- | ----------- |
+| ADMIN     | `joao@email.com`          | `123456`    |
+| CLIENT    | `cliente.demo@email.com`  | `123456`    |
+| CLIENT    | `maria@email.com`         | `123456`    |
+| CLIENT    | `carlos@email.com`        | `123456`    |
+| RECEPTION | `recepcao.demo@email.com` | `123456`    |
 
-Essas credenciais são exclusivamente para avaliação/desenvolvimento local. Os usuários são inseridos na persistência MongoDB pelo importador e as senhas são armazenadas como hashes bcrypt em `password_hash`; o hash nunca é devolvido pela API. Troque as credenciais antes de qualquer utilização real.
+Essas credenciais são exclusivamente para avaliação/desenvolvimento local. Os usuários são inseridos no MongoDB pela própria API ao iniciar e as senhas são armazenadas como hashes bcrypt em `password_hash`; o hash nunca é devolvido pela API. Troque as credenciais antes de qualquer utilização real.
 
 ## Entidades e campos
 
 Os nomes abaixo são os nomes canônicos armazenados no MongoDB e enviados pela API. Os rótulos da interface permanecem em português.
 
-| Entidade | Campos principais |
-|---|---|
-| Usuários (`/usuarios`) | `id`, `name`, `email`, `password_hash` (somente persistência), `role` (`ADMIN`, `CLIENT`, `RECEPTION`), `cpf_cnpj`, `company_id`, `created_at`; `phone` é mantido como campo opcional de compatibilidade. |
-| Empresas (`/empresas`) | `id`, `corporate_name`, `trade_name`, `cnpj`, `phone`, `created_at`; `email` continua opcional para compatibilidade com o cadastro anterior. |
-| Espaços (`/espacos`) | `id`, `name`, `type` (`COWORKING`, `LAB`, `MEETING_ROOM`), `capacity`, `description`, `equipment` (lista de equipamentos), `is_active`, `company_id` (referência numérica à empresa). |
+| Entidade                               | Campos principais                                                                                                                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Usuários (`/usuarios`)                 | `id`, `name`, `email`, `password_hash` (somente persistência), `role` (`ADMIN`, `CLIENT`, `RECEPTION`), `cpf_cnpj`, `company_id`, `created_at`; `phone` é mantido como campo opcional de compatibilidade.                                         |
+| Empresas (`/empresas`)                 | `id`, `corporate_name`, `trade_name`, `cnpj`, `phone`, `created_at`; `email` continua opcional para compatibilidade com o cadastro anterior.                                                                                                      |
+| Espaços (`/espacos`)                   | `id`, `name`, `type` (`COWORKING`, `LAB`, `MEETING_ROOM`), `capacity`, `description`, `equipment` (lista de equipamentos), `is_active`, `company_id` (referência numérica à empresa).                                                             |
 | Disponibilidades (`/disponibilidades`) | `id`, `space_id`, `day_of_week` (0 domingo a 6 sábado), `start_time`, `end_time`, `is_external_allowed`. `valid_on` é uma extensão opcional para conservar disponibilidades legadas de uma data específica; sem ela, a disponibilidade é semanal. |
-| Reservas (`/reservas`) | `id`, `space_id`, `user_id`, `start_datetime`, `end_datetime`, `status` (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), `rejection_reason`, `created_at`, `history` (trilha de alterações). |
-| Bloqueios (`/bloqueios`) | `id`, `space_id`, `kind` (`MAINTENANCE` ou `INTERNAL_EVENT`), título/descrição, início/fim e responsável. |
+| Reservas (`/reservas`)                 | `id`, `space_id`, `user_id`, `start_datetime`, `end_datetime`, `status` (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), `rejection_reason`, `created_at`, `history` (trilha de alterações).                                                     |
+| Bloqueios (`/bloqueios`)               | `id`, `space_id`, `kind` (`MAINTENANCE` ou `INTERNAL_EVENT`), título/descrição, início/fim e responsável.                                                                                                                                         |
 
 `id` e as referências são numéricos para preservar o contrato da aplicação existente; o `_id` interno do MongoDB não faz parte da resposta pública. Datas de reservas trafegam como valores ISO 8601 com fuso horário.
 
@@ -116,11 +118,13 @@ Todas as rotas de gestão continuam sob os caminhos anteriores e exigem token Be
 - Agenda: `GET /agenda?from=AAAA-MM-DD&to=AAAA-MM-DD`; visualizações mensais, semanais e diárias no frontend.
 - Manutenção e eventos internos: CRUD em `/bloqueios`, com validação de conflito no backend.
 - CRUD de usuários, empresas, espaços, disponibilidades e reservas: `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `PATCH /:id`, `DELETE /:id` nos respetivos caminhos.
-- Pesquisa por data mantida para compatibilidade: `GET /reservas/data/:data` e `GET /disponibilidades/data/:data`.
+- Busca por nome (parcial, sem diferenciar maiúsculas/minúsculas): `GET /usuarios/nome/:nome`, `GET /empresas/nome/:nome` (razão social ou nome fantasia) e `GET /espacos/nome/:nome`; também por `?name=` na listagem.
+- Busca por data (`AAAA-MM-DD`, no fuso `BUSINESS_TIMEZONE`): `GET /reservas/data/:data` (início da reserva), `GET /disponibilidades/data/:data`, `GET /usuarios/data/:data` e `GET /empresas/data/:data` (data de cadastro).
+- Exclusões com vínculos são recusadas com HTTP `409`: empresa com espaços/usuários, espaço com disponibilidades/reservas/bloqueios e usuário com reservas (ou o próprio usuário autenticado).
 
 `ADMIN` possui gestão completa e pode aprovar/rejeitar reservas. `RECEPTION` controla a operação sem acesso à gestão de usuários nem poder de aprovação. `CLIENT` recebe um portal separado, só pode solicitar/cancelar reservas próprias e nunca define o próprio `user_id` ou estado da reserva.
 
-Toda solicitação inicia em `PENDING`; a equipe ADMIN pode aprovar ou rejeitar, com justificativa obrigatória para rejeição. Reservas e seus históricos são mantidos após cancelamento. Os bloqueios de manutenção e eventos são gravados no MongoDB e entram tanto na agenda quanto na verificação de disponibilidade.
+Toda solicitação inicia em `PENDING`; a equipe ADMIN pode aprovar ou rejeitar, com justificativa obrigatória para rejeição. O cancelamento (`POST /reservas/:id/cancel`) mantém a reserva e seu histórico; `DELETE /reservas/:id` apaga o registro definitivamente. Os bloqueios de manutenção e eventos são gravados no MongoDB e entram tanto na agenda quanto na verificação de disponibilidade.
 
 ### Prevenção de cadastros duplicados
 
@@ -179,6 +183,15 @@ Frontend:
 cd frontend
 npm run lint
 npm run build
+```
+
+## Formatação de código
+
+O projeto usa [Prettier](https://prettier.io/) com a configuração da raiz (`.prettierrc.json`): na API, 4 espaços e aspas simples; no frontend, 2 espaços e aspas duplas. O `.editorconfig` alinha o editor às mesmas regras e o `.gitattributes` normaliza os finais de linha. Em cada pasta (`api` ou `frontend`):
+
+```bash
+npm run format        # aplica a formatação
+npm run format:check  # apenas verifica
 ```
 
 ## Arquivos de configuração

@@ -50,9 +50,7 @@
   "paths": {
     "/auth/login": {
       "post": {
-        "tags": [
-          "Autenticação"
-        ],
+        "tags": ["Autenticação"],
         "summary": "Autentica e retorna JWT",
         "security": [],
         "requestBody": {
@@ -95,9 +93,7 @@
     },
     "/auth/me": {
       "get": {
-        "tags": [
-          "Autenticação"
-        ],
+        "tags": ["Autenticação"],
         "summary": "Retorna o usuário do token após consultar o banco",
         "responses": {
           "200": {
@@ -111,9 +107,7 @@
     },
     "/auth/logout": {
       "post": {
-        "tags": [
-          "Autenticação"
-        ],
+        "tags": ["Autenticação"],
         "summary": "Encerra a sessão no cliente",
         "security": [],
         "responses": {
@@ -125,14 +119,9 @@
     },
     "/dashboard/stats": {
       "get": {
-        "tags": [
-          "Dashboard"
-        ],
+        "tags": ["Dashboard"],
         "summary": "Indicadores do painel (ADMIN ou RECEPTION)",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "responses": {
           "200": {
             "description": "Contagens e últimas reservas em formato canônico"
@@ -148,27 +137,40 @@
     },
     "/usuarios": {
       "get": {
-        "tags": [
-          "Usuários"
-        ],
+        "tags": ["Usuários"],
         "summary": "Lista usuários (ADMIN)",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "responses": {
           "200": {
             "description": "Usuários sem password_hash"
           }
-        }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "description": "Filtra por nome (parcial)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "description": "Filtra pela data de cadastro (AAAA-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
       },
       "post": {
-        "tags": [
-          "Usuários"
-        ],
+        "tags": ["Usuários"],
         "summary": "Cria usuário (ADMIN)",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "requestBody": {
           "required": true,
           "content": {
@@ -192,6 +194,79 @@
         }
       }
     },
+    "/usuarios/nome/{nome}": {
+      "get": {
+        "tags": ["Usuários"],
+        "summary": "Busca usuários por nome",
+        "x-required-roles": ["ADMIN"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nome",
+            "required": true,
+            "description": "Trecho do nome (parcial, sem diferenciar maiúsculas/minúsculas)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "usuários cujo nome contém o termo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nome inválido"
+          }
+        }
+      }
+    },
+    "/usuarios/data/{data}": {
+      "get": {
+        "tags": ["Usuários"],
+        "summary": "Busca usuários pela data de cadastro (created_at)",
+        "x-required-roles": ["ADMIN"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "data",
+            "required": true,
+            "description": "Data no formato AAAA-MM-DD, interpretada em BUSINESS_TIMEZONE (padrão America/Sao_Paulo)",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "usuários cadastrados na data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Data inválida"
+          }
+        }
+      }
+    },
     "/usuarios/{id}": {
       "parameters": [
         {
@@ -199,13 +274,9 @@
         }
       ],
       "get": {
-        "tags": [
-          "Usuários"
-        ],
+        "tags": ["Usuários"],
         "summary": "Busca usuário por ID numérico",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "responses": {
           "200": {
             "description": "Usuário sem hash"
@@ -216,13 +287,9 @@
         }
       },
       "put": {
-        "tags": [
-          "Usuários"
-        ],
+        "tags": ["Usuários"],
         "summary": "Atualiza usuário (ADMIN)",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "requestBody": {
           "required": true,
           "content": {
@@ -246,13 +313,9 @@
         }
       },
       "patch": {
-        "tags": [
-          "Usuários"
-        ],
+        "tags": ["Usuários"],
         "summary": "Atualização parcial (ADMIN)",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "requestBody": {
           "required": true,
           "content": {
@@ -273,39 +336,55 @@
         }
       },
       "delete": {
-        "tags": [
-          "Usuários"
-        ],
+        "tags": ["Usuários"],
         "summary": "Remove usuário (ADMIN)",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "responses": {
           "200": {
             "description": "Removido"
           },
           "404": {
             "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Usuário possui reservas vinculadas ou é o próprio usuário autenticado"
           }
         }
       }
     },
     "/empresas": {
       "get": {
-        "tags": [
-          "Empresas"
-        ],
+        "tags": ["Empresas"],
         "summary": "Lista empresas",
         "responses": {
           "200": {
             "description": "Empresas"
           }
-        }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "description": "Filtra por razão social ou nome fantasia (parcial)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "description": "Filtra pela data de cadastro (AAAA-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
       },
       "post": {
-        "tags": [
-          "Empresas"
-        ],
+        "tags": ["Empresas"],
         "summary": "Cria empresa",
         "requestBody": {
           "required": true,
@@ -330,6 +409,77 @@
         }
       }
     },
+    "/empresas/nome/{nome}": {
+      "get": {
+        "tags": ["Empresas"],
+        "summary": "Busca empresas por nome",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nome",
+            "required": true,
+            "description": "Trecho do nome (parcial, sem diferenciar maiúsculas/minúsculas)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "empresas cujo nome contém o termo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Company"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nome inválido"
+          }
+        }
+      }
+    },
+    "/empresas/data/{data}": {
+      "get": {
+        "tags": ["Empresas"],
+        "summary": "Busca empresas pela data de cadastro (created_at)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "data",
+            "required": true,
+            "description": "Data no formato AAAA-MM-DD, interpretada em BUSINESS_TIMEZONE (padrão America/Sao_Paulo)",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "empresas cadastrados na data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Company"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Data inválida"
+          }
+        }
+      }
+    },
     "/empresas/{id}": {
       "parameters": [
         {
@@ -337,9 +487,7 @@
         }
       ],
       "get": {
-        "tags": [
-          "Empresas"
-        ],
+        "tags": ["Empresas"],
         "summary": "Busca empresa por ID",
         "responses": {
           "200": {
@@ -351,9 +499,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Empresas"
-        ],
+        "tags": ["Empresas"],
         "summary": "Atualiza empresa",
         "requestBody": {
           "required": true,
@@ -375,9 +521,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Empresas"
-        ],
+        "tags": ["Empresas"],
         "summary": "Atualização parcial",
         "requestBody": {
           "required": true,
@@ -399,22 +543,21 @@
         }
       },
       "delete": {
-        "tags": [
-          "Empresas"
-        ],
+        "tags": ["Empresas"],
         "summary": "Remove empresa",
         "responses": {
           "200": {
             "description": "Removida"
+          },
+          "409": {
+            "description": "Empresa possui espaços ou usuários vinculados"
           }
         }
       }
     },
     "/espacos": {
       "get": {
-        "tags": [
-          "Espaços"
-        ],
+        "tags": ["Espaços"],
         "summary": "Lista espaços",
         "parameters": [
           {
@@ -422,6 +565,34 @@
             "name": "company_id",
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "description": "Filtra por nome (parcial)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "description": "Tipo do espaço",
+            "schema": {
+              "type": "string",
+              "enum": ["COWORKING", "LAB", "MEETING_ROOM"]
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "required": false,
+            "description": "Somente ativos (true) ou inativos (false)",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -432,9 +603,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Espaços"
-        ],
+        "tags": ["Espaços"],
         "summary": "Cria espaço",
         "requestBody": {
           "required": true,
@@ -459,6 +628,41 @@
         }
       }
     },
+    "/espacos/nome/{nome}": {
+      "get": {
+        "tags": ["Espaços"],
+        "summary": "Busca espaços por nome",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nome",
+            "required": true,
+            "description": "Trecho do nome (parcial, sem diferenciar maiúsculas/minúsculas)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "espaços cujo nome contém o termo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Space"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nome inválido"
+          }
+        }
+      }
+    },
     "/espacos/{id}": {
       "parameters": [
         {
@@ -466,9 +670,7 @@
         }
       ],
       "get": {
-        "tags": [
-          "Espaços"
-        ],
+        "tags": ["Espaços"],
         "summary": "Busca espaço por ID",
         "responses": {
           "200": {
@@ -480,9 +682,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Espaços"
-        ],
+        "tags": ["Espaços"],
         "summary": "Atualiza espaço",
         "requestBody": {
           "required": true,
@@ -504,9 +704,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Espaços"
-        ],
+        "tags": ["Espaços"],
         "summary": "Atualização parcial",
         "requestBody": {
           "required": true,
@@ -528,22 +726,21 @@
         }
       },
       "delete": {
-        "tags": [
-          "Espaços"
-        ],
+        "tags": ["Espaços"],
         "summary": "Remove espaço",
         "responses": {
           "200": {
             "description": "Removido"
+          },
+          "409": {
+            "description": "Espaço possui disponibilidades, reservas ou bloqueios vinculados"
           }
         }
       }
     },
     "/disponibilidades": {
       "get": {
-        "tags": [
-          "Disponibilidades"
-        ],
+        "tags": ["Disponibilidades"],
         "summary": "Lista disponibilidades",
         "parameters": [
           {
@@ -570,9 +767,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Disponibilidades"
-        ],
+        "tags": ["Disponibilidades"],
         "summary": "Cria disponibilidade",
         "requestBody": {
           "required": true,
@@ -588,6 +783,9 @@
           "201": {
             "description": "Criada"
           },
+          "400": {
+            "description": "Dados inválidos (inclui end_time ≤ start_time)"
+          },
           "409": {
             "description": "Conflito: já existe um cadastro com o mesmo identificador único."
           }
@@ -596,9 +794,7 @@
     },
     "/disponibilidades/data/{data}": {
       "get": {
-        "tags": [
-          "Disponibilidades"
-        ],
+        "tags": ["Disponibilidades"],
         "summary": "Filtra disponibilidades específicas e recorrentes pela data",
         "parameters": [
           {
@@ -625,9 +821,7 @@
         }
       ],
       "get": {
-        "tags": [
-          "Disponibilidades"
-        ],
+        "tags": ["Disponibilidades"],
         "summary": "Busca por ID",
         "responses": {
           "200": {
@@ -636,9 +830,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Disponibilidades"
-        ],
+        "tags": ["Disponibilidades"],
         "summary": "Atualiza disponibilidade",
         "requestBody": {
           "required": true,
@@ -660,9 +852,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Disponibilidades"
-        ],
+        "tags": ["Disponibilidades"],
         "summary": "Atualização parcial",
         "requestBody": {
           "required": true,
@@ -684,9 +874,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Disponibilidades"
-        ],
+        "tags": ["Disponibilidades"],
         "summary": "Remove disponibilidade",
         "responses": {
           "200": {
@@ -697,9 +885,7 @@
     },
     "/reservas": {
       "get": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Lista reservas e permite filtros",
         "parameters": [
           {
@@ -723,6 +909,16 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "description": "Estado da reserva",
+            "schema": {
+              "type": "string",
+              "enum": ["PENDING", "APPROVED", "REJECTED", "CANCELLED"]
+            }
           }
         ],
         "responses": {
@@ -732,9 +928,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Cria reserva",
         "requestBody": {
           "required": true,
@@ -764,10 +958,8 @@
     },
     "/reservas/data/{data}": {
       "get": {
-        "tags": [
-          "Reservas"
-        ],
-        "summary": "Filtra reservas pela data de início",
+        "tags": ["Reservas"],
+        "summary": "Filtra reservas pela data de início (fuso de negócio)",
         "parameters": [
           {
             "in": "path",
@@ -776,12 +968,16 @@
             "schema": {
               "type": "string",
               "format": "date"
-            }
+            },
+            "description": "Data no formato AAAA-MM-DD, interpretada em BUSINESS_TIMEZONE (padrão America/Sao_Paulo)"
           }
         ],
         "responses": {
           "200": {
             "description": "Reservas do dia"
+          },
+          "400": {
+            "description": "Data inválida"
           }
         }
       }
@@ -793,9 +989,7 @@
         }
       ],
       "get": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Busca reserva por ID",
         "responses": {
           "200": {
@@ -804,9 +998,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Atualiza reserva",
         "requestBody": {
           "required": true,
@@ -822,18 +1014,16 @@
           "200": {
             "description": "Atualizada"
           },
-          "409": {
-            "description": "Conflito: fora da disponibilidade do espaço ou sobreposição com reserva ativa"
-          },
           "400": {
             "description": "Dados ou intervalo de datas inválidos"
+          },
+          "409": {
+            "description": "Conflito: fora da disponibilidade do espaço ou sobreposição com reserva ativa"
           }
         }
       },
       "patch": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Atualização parcial",
         "requestBody": {
           "required": true,
@@ -849,36 +1039,30 @@
           "200": {
             "description": "Atualizada"
           },
-          "409": {
-            "description": "Conflito: fora da disponibilidade do espaço ou sobreposição com reserva ativa"
-          },
           "400": {
             "description": "Dados ou intervalo de datas inválidos"
+          },
+          "409": {
+            "description": "Conflito: fora da disponibilidade do espaço ou sobreposição com reserva ativa"
           }
         }
       },
       "delete": {
-        "tags": [
-          "Reservas"
-        ],
-        "summary": "Remove reserva",
+        "tags": ["Reservas"],
+        "summary": "Remove reserva definitivamente (registro e histórico)",
         "responses": {
           "200": {
             "description": "Removida"
           }
-        }
+        },
+        "description": "Apaga o registro. Para cancelar preservando o histórico, use POST /reservas/{id}/cancel."
       }
     },
     "/reservas/options": {
       "get": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Retorna opções limitadas para a equipe criar reservas",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "responses": {
           "200": {
             "description": "Usuários e espaços de referência"
@@ -888,13 +1072,9 @@
     },
     "/reservas/{id}/approve": {
       "post": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Aprova reserva pendente",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
@@ -915,13 +1095,9 @@
     },
     "/reservas/{id}/reject": {
       "post": {
-        "tags": [
-          "Reservas"
-        ],
+        "tags": ["Reservas"],
         "summary": "Rejeita reserva pendente com justificativa obrigatória",
-        "x-required-roles": [
-          "ADMIN"
-        ],
+        "x-required-roles": ["ADMIN"],
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
@@ -933,9 +1109,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "rejection_reason"
-                ],
+                "required": ["rejection_reason"],
                 "properties": {
                   "rejection_reason": {
                     "type": "string",
@@ -959,16 +1133,33 @@
         }
       }
     },
+    "/reservas/{id}/cancel": {
+      "post": {
+        "tags": ["Reservas"],
+        "summary": "Cancela reserva preservando registro e histórico",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reserva cancelada e histórico atualizado"
+          },
+          "404": {
+            "description": "Reserva não encontrada"
+          },
+          "409": {
+            "description": "Transição não permitida (reserva já encerrada)"
+          }
+        }
+      }
+    },
     "/agenda": {
       "get": {
-        "tags": [
-          "Agenda"
-        ],
+        "tags": ["Agenda"],
         "summary": "Consulta agenda de até 62 dias",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "parameters": [
           {
             "in": "query",
@@ -1008,14 +1199,9 @@
     },
     "/bloqueios": {
       "get": {
-        "tags": [
-          "Bloqueios"
-        ],
+        "tags": ["Bloqueios"],
         "summary": "Lista bloqueios e eventos internos",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "responses": {
           "200": {
             "description": "Lista de bloqueios"
@@ -1023,14 +1209,9 @@
         }
       },
       "post": {
-        "tags": [
-          "Bloqueios"
-        ],
+        "tags": ["Bloqueios"],
         "summary": "Cria bloqueio de manutenção/evento",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "requestBody": {
           "required": true,
           "content": {
@@ -1061,14 +1242,9 @@
         }
       ],
       "get": {
-        "tags": [
-          "Bloqueios"
-        ],
+        "tags": ["Bloqueios"],
         "summary": "Consulta bloqueio",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "responses": {
           "200": {
             "description": "Bloqueio"
@@ -1079,14 +1255,9 @@
         }
       },
       "put": {
-        "tags": [
-          "Bloqueios"
-        ],
+        "tags": ["Bloqueios"],
         "summary": "Atualiza bloqueio",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "requestBody": {
           "required": true,
           "content": {
@@ -1107,14 +1278,9 @@
         }
       },
       "patch": {
-        "tags": [
-          "Bloqueios"
-        ],
+        "tags": ["Bloqueios"],
         "summary": "Atualização parcial de bloqueio",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "requestBody": {
           "required": true,
           "content": {
@@ -1135,14 +1301,9 @@
         }
       },
       "delete": {
-        "tags": [
-          "Bloqueios"
-        ],
+        "tags": ["Bloqueios"],
         "summary": "Remove bloqueio",
-        "x-required-roles": [
-          "ADMIN",
-          "RECEPTION"
-        ],
+        "x-required-roles": ["ADMIN", "RECEPTION"],
         "responses": {
           "200": {
             "description": "Removido"
@@ -1155,13 +1316,9 @@
     },
     "/portal/spaces": {
       "get": {
-        "tags": [
-          "Portal do solicitante"
-        ],
+        "tags": ["Portal do solicitante"],
         "summary": "Lista espaços ativos para clientes",
-        "x-required-roles": [
-          "CLIENT"
-        ],
+        "x-required-roles": ["CLIENT"],
         "responses": {
           "200": {
             "description": "Catálogo de espaços"
@@ -1171,13 +1328,9 @@
     },
     "/portal/availability": {
       "get": {
-        "tags": [
-          "Portal do solicitante"
-        ],
+        "tags": ["Portal do solicitante"],
         "summary": "Consulta disponibilidade do espaço em uma data",
-        "x-required-roles": [
-          "CLIENT"
-        ],
+        "x-required-roles": ["CLIENT"],
         "parameters": [
           {
             "in": "query",
@@ -1216,13 +1369,9 @@
     },
     "/portal/reservations": {
       "get": {
-        "tags": [
-          "Portal do solicitante"
-        ],
+        "tags": ["Portal do solicitante"],
         "summary": "Lista somente reservas do solicitante autenticado",
-        "x-required-roles": [
-          "CLIENT"
-        ],
+        "x-required-roles": ["CLIENT"],
         "responses": {
           "200": {
             "description": "Reservas próprias com histórico"
@@ -1230,13 +1379,9 @@
         }
       },
       "post": {
-        "tags": [
-          "Portal do solicitante"
-        ],
+        "tags": ["Portal do solicitante"],
         "summary": "Solicita uma reserva; user_id vem do token",
-        "x-required-roles": [
-          "CLIENT"
-        ],
+        "x-required-roles": ["CLIENT"],
         "requestBody": {
           "required": true,
           "content": {
@@ -1259,13 +1404,9 @@
     },
     "/portal/reservations/{id}/cancel": {
       "patch": {
-        "tags": [
-          "Portal do solicitante"
-        ],
+        "tags": ["Portal do solicitante"],
         "summary": "Cancela apenas a reserva própria",
-        "x-required-roles": [
-          "CLIENT"
-        ],
+        "x-required-roles": ["CLIENT"],
         "parameters": [
           {
             "$ref": "#/components/parameters/Id"
@@ -1307,13 +1448,7 @@
     "schemas": {
       "User": {
         "type": "object",
-        "required": [
-          "id",
-          "name",
-          "email",
-          "role",
-          "created_at"
-        ],
+        "required": ["id", "name", "email", "role", "created_at"],
         "properties": {
           "id": {
             "type": "integer"
@@ -1327,11 +1462,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "ADMIN",
-              "CLIENT",
-              "RECEPTION"
-            ]
+            "enum": ["ADMIN", "CLIENT", "RECEPTION"]
           },
           "cpf_cnpj": {
             "type": "string",
@@ -1353,10 +1484,7 @@
       },
       "LoginInput": {
         "type": "object",
-        "required": [
-          "email",
-          "password"
-        ],
+        "required": ["email", "password"],
         "properties": {
           "email": {
             "type": "string",
@@ -1375,11 +1503,7 @@
       },
       "UserInput": {
         "type": "object",
-        "required": [
-          "name",
-          "email",
-          "password"
-        ],
+        "required": ["name", "email", "password"],
         "properties": {
           "name": {
             "type": "string"
@@ -1395,11 +1519,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "ADMIN",
-              "CLIENT",
-              "RECEPTION"
-            ],
+            "enum": ["ADMIN", "CLIENT", "RECEPTION"],
             "default": "CLIENT"
           },
           "cpf_cnpj": {
@@ -1422,10 +1542,7 @@
       },
       "UserPutInput": {
         "type": "object",
-        "required": [
-          "name",
-          "email"
-        ],
+        "required": ["name", "email"],
         "properties": {
           "name": {
             "type": "string"
@@ -1441,11 +1558,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "ADMIN",
-              "CLIENT",
-              "RECEPTION"
-            ]
+            "enum": ["ADMIN", "CLIENT", "RECEPTION"]
           },
           "cpf_cnpj": {
             "type": "string",
@@ -1478,11 +1591,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "ADMIN",
-              "CLIENT",
-              "RECEPTION"
-            ]
+            "enum": ["ADMIN", "CLIENT", "RECEPTION"]
           },
           "cpf_cnpj": {
             "type": "string",
@@ -1536,11 +1645,7 @@
       },
       "CompanyInput": {
         "type": "object",
-        "required": [
-          "corporate_name",
-          "cnpj",
-          "phone"
-        ],
+        "required": ["corporate_name", "cnpj", "phone"],
         "properties": {
           "corporate_name": {
             "type": "string"
@@ -1600,11 +1705,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "COWORKING",
-              "LAB",
-              "MEETING_ROOM"
-            ]
+            "enum": ["COWORKING", "LAB", "MEETING_ROOM"]
           },
           "capacity": {
             "type": "integer",
@@ -1631,22 +1732,14 @@
       },
       "SpaceInput": {
         "type": "object",
-        "required": [
-          "name",
-          "type",
-          "capacity"
-        ],
+        "required": ["name", "type", "capacity"],
         "properties": {
           "name": {
             "type": "string"
           },
           "type": {
             "type": "string",
-            "enum": [
-              "COWORKING",
-              "LAB",
-              "MEETING_ROOM"
-            ]
+            "enum": ["COWORKING", "LAB", "MEETING_ROOM"]
           },
           "capacity": {
             "type": "integer",
@@ -1678,11 +1771,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "COWORKING",
-              "LAB",
-              "MEETING_ROOM"
-            ]
+            "enum": ["COWORKING", "LAB", "MEETING_ROOM"]
           },
           "capacity": {
             "type": "integer",
@@ -1748,12 +1837,7 @@
       },
       "AvailabilityInput": {
         "type": "object",
-        "required": [
-          "space_id",
-          "day_of_week",
-          "start_time",
-          "end_time"
-        ],
+        "required": ["space_id", "day_of_week", "start_time", "end_time"],
         "properties": {
           "space_id": {
             "type": "integer"
@@ -1838,12 +1922,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "APPROVED",
-              "REJECTED",
-              "CANCELLED"
-            ]
+            "enum": ["PENDING", "APPROVED", "REJECTED", "CANCELLED"]
           },
           "rejection_reason": {
             "type": "string",
@@ -1863,12 +1942,7 @@
       },
       "BookingInput": {
         "type": "object",
-        "required": [
-          "space_id",
-          "user_id",
-          "start_datetime",
-          "end_datetime"
-        ],
+        "required": ["space_id", "user_id", "start_datetime", "end_datetime"],
         "properties": {
           "space_id": {
             "type": "integer"
@@ -1886,9 +1960,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PENDING"
-            ],
+            "enum": ["PENDING"],
             "default": "PENDING",
             "description": "Novas solicitações iniciam pendentes; aprovação é ação exclusiva de ADMIN."
           },
@@ -1917,12 +1989,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "APPROVED",
-              "REJECTED",
-              "CANCELLED"
-            ]
+            "enum": ["PENDING", "APPROVED", "REJECTED", "CANCELLED"]
           },
           "rejection_reason": {
             "type": "string",
@@ -1932,12 +1999,7 @@
       },
       "BookingHistoryEntry": {
         "type": "object",
-        "required": [
-          "action",
-          "to_status",
-          "changed_by",
-          "changed_at"
-        ],
+        "required": ["action", "to_status", "changed_by", "changed_at"],
         "properties": {
           "action": {
             "type": "string",
@@ -1952,21 +2014,11 @@
           "from_status": {
             "type": "string",
             "nullable": true,
-            "enum": [
-              "PENDING",
-              "APPROVED",
-              "REJECTED",
-              "CANCELLED"
-            ]
+            "enum": ["PENDING", "APPROVED", "REJECTED", "CANCELLED"]
           },
           "to_status": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "APPROVED",
-              "REJECTED",
-              "CANCELLED"
-            ]
+            "enum": ["PENDING", "APPROVED", "REJECTED", "CANCELLED"]
           },
           "changed_by": {
             "type": "integer"
@@ -2001,10 +2053,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "MAINTENANCE",
-              "INTERNAL_EVENT"
-            ]
+            "enum": ["MAINTENANCE", "INTERNAL_EVENT"]
           },
           "title": {
             "type": "string"
@@ -2044,10 +2093,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "MAINTENANCE",
-              "INTERNAL_EVENT"
-            ]
+            "enum": ["MAINTENANCE", "INTERNAL_EVENT"]
           },
           "title": {
             "type": "string"
@@ -2067,12 +2113,7 @@
       },
       "PortalBookingInput": {
         "type": "object",
-        "required": [
-          "space_id",
-          "date",
-          "start_time",
-          "end_time"
-        ],
+        "required": ["space_id", "date", "start_time", "end_time"],
         "properties": {
           "space_id": {
             "type": "integer"

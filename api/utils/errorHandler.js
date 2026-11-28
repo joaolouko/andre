@@ -4,7 +4,8 @@ function duplicateKeyMessage(error) {
     if (fields.includes('_cpf_cnpj_key')) return 'Este CPF/CNPJ já está cadastrado em outro usuário.';
     if (fields.includes('_cnpj_key')) return 'Este CNPJ já está cadastrado em outra empresa.';
     if (fields.includes('_name_key')) return 'Já existe um espaço com esse nome cadastrado nesta empresa.';
-    if (fields.includes('valid_on') || fields.includes('day_of_week')) return 'Esta disponibilidade já está cadastrada para o mesmo espaço e período.';
+    if (fields.includes('valid_on') || fields.includes('day_of_week'))
+        return 'Esta disponibilidade já está cadastrada para o mesmo espaço e período.';
     if (fields.includes('id')) return 'Já existe um cadastro com este identificador.';
     return 'Já existe um cadastro com estes dados únicos.';
 }

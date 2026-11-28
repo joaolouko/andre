@@ -27,6 +27,14 @@ export const empresaService = {
     const response = await api.get<Empresa>(`/empresas/${id}`);
     return response.data;
   },
+  async getByNome(nome: string): Promise<Empresa[]> {
+    const response = await api.get<Empresa[]>(`/empresas/nome/${encodeURIComponent(nome)}`);
+    return response.data;
+  },
+  async getByDate(data: string): Promise<Empresa[]> {
+    const response = await api.get<Empresa[]>(`/empresas/data/${data}`);
+    return response.data;
+  },
   async create(data: EmpresaFormData): Promise<Empresa> {
     const response = await api.post<Empresa>("/empresas", data);
     return response.data;

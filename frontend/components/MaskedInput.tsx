@@ -42,12 +42,5 @@ export function MaskedInput({ value, formatValue, onValueChange, ...inputProps }
     });
   };
 
-  return (
-    <input
-      {...inputProps}
-      ref={inputRef}
-      value={value ?? ""}
-      onChange={handleChange}
-    />
-  );
+  return <input {...inputProps} ref={inputRef} value={value ?? ""} onChange={handleChange} />;
 }

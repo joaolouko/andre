@@ -20,7 +20,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 api.interceptors.response.use(
@@ -33,8 +33,7 @@ api.interceptors.response.use(
       "Ocorreu um erro na comunicação com a API.";
 
     return Promise.reject(new Error(message));
-  }
+  },
 );
 
 export default api;
-

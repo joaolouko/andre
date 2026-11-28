@@ -6,11 +6,7 @@ import { useAuth } from "../../lib/authContext";
 import Sidebar from "../../components/Sidebar";
 import { Loader2 } from "lucide-react";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { token, user, isLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -30,14 +26,16 @@ export default function AdminLayout({
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50">
         <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-        <span className="text-sm text-slate-500 font-medium mt-3">
-          Carregando sessão...
-        </span>
+        <span className="text-sm text-slate-500 font-medium mt-3">Carregando sessão...</span>
       </div>
     );
   }
 
-  if (!token || user?.role === "CLIENT" || (user?.role === "RECEPTION" && pathname?.startsWith("/usuarios"))) {
+  if (
+    !token ||
+    user?.role === "CLIENT" ||
+    (user?.role === "RECEPTION" && pathname?.startsWith("/usuarios"))
+  ) {
     return null;
   }
 

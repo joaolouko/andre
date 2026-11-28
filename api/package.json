@@ -10,7 +10,9 @@
     "migrate-mongo": "node scripts/migrate-mongo.js",
     "reset-data": "node scripts/reset-data.js",
     "test": "node --test test/*.test.js",
-    "test:e2e": "node scripts/test-e2e.js"
+    "test:e2e": "node scripts/test-e2e.js",
+    "format": "prettier --write --ignore-path ../.prettierignore .",
+    "format:check": "prettier --check --ignore-path ../.prettierignore ."
   },
   "keywords": [],
   "author": "",
@@ -23,7 +25,9 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.19.1",
-    "swagger-jsdoc": "6.2.8",
     "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
   }
 }

@@ -11,12 +11,7 @@ interface HeaderProps {
   actions?: React.ReactNode;
 }
 
-export default function Header({
-  title,
-  subtitle,
-  onOpenSidebar,
-  actions,
-}: HeaderProps) {
+export default function Header({ title, subtitle, onOpenSidebar, actions }: HeaderProps) {
   const { user, logout } = useAuth();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -31,12 +26,8 @@ export default function Header({
           <Menu size={22} />
         </button>
         <div>
-          <h1 className="text-lg font-bold text-slate-800 leading-tight">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="text-xs text-slate-500 hidden sm:block">{subtitle}</p>
-          )}
+          <h1 className="text-lg font-bold text-slate-800 leading-tight">{title}</h1>
+          {subtitle && <p className="text-xs text-slate-500 hidden sm:block">{subtitle}</p>}
         </div>
       </div>
 
@@ -56,12 +47,8 @@ export default function Header({
 
         <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
           <div className="hidden md:flex flex-col text-right">
-            <span className="text-xs font-semibold text-slate-700">
-              {user?.name || "Admin"}
-            </span>
-            <span className="text-[11px] text-slate-400">
-              {user?.email || ""}
-            </span>
+            <span className="text-xs font-semibold text-slate-700">{user?.name || "Admin"}</span>
+            <span className="text-[11px] text-slate-400">{user?.email || ""}</span>
           </div>
           <button
             onClick={() => logout()}

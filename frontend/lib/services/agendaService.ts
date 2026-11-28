@@ -15,7 +15,9 @@ export interface AgendaData {
 
 export const agendaService = {
   async getRange(from: string, to: string, spaceId?: number): Promise<AgendaData> {
-    const response = await api.get<AgendaData>("/agenda", { params: { from, to, ...(spaceId ? { space_id: spaceId } : {}) } });
+    const response = await api.get<AgendaData>("/agenda", {
+      params: { from, to, ...(spaceId ? { space_id: spaceId } : {}) },
+    });
     return response.data;
   },
 };

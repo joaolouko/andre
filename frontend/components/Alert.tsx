@@ -66,10 +66,16 @@ export default function Alert({ type, message, onClose }: AlertProps) {
               </span>
             </div>
 
-            <h2 id="error-dialog-title" className="mt-5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h2
+              id="error-dialog-title"
+              className="mt-5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
+            >
               Ops, não foi possível realizar a ação
             </h2>
-            <p id="error-dialog-message" className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
+            <p
+              id="error-dialog-message"
+              className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700"
+            >
               {message}
             </p>
 
@@ -101,7 +107,9 @@ export default function Alert({ type, message, onClose }: AlertProps) {
   }[type];
 
   return (
-    <div className={`flex items-start justify-between gap-3 rounded-lg border p-4 text-sm shadow-xs transition-all ${styles.bg}`}>
+    <div
+      className={`flex items-start justify-between gap-3 rounded-lg border p-4 text-sm shadow-xs transition-all ${styles.bg}`}
+    >
       <div className="flex items-center gap-3">
         {styles.icon}
         <span className="font-medium">{message}</span>
