@@ -5,6 +5,9 @@
 *.bat text eol=crlf
 *.ps1 text eol=crlf
 
+# Scripts shell precisam de LF, senão o bash no Linux falha ("bad interpreter" / $'\r').
+*.sh text eol=lf
+
 # Binários
 *.ico binary
 *.png binary

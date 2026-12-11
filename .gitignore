@@ -50,6 +50,9 @@ coverage/
 *.log
 logs/
 
+# PIDs dos scripts start-all.sh / stop-all.sh
+.run/
+
 # IDEs e Editores
 .vscode/
 .idea/

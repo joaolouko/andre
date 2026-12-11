@@ -11,7 +11,7 @@ Aplicação full-stack para administrar usuários, empresas, espaços, disponibi
 ## Pré-requisitos
 
 - Node.js 20.9 ou superior e npm.
-- MongoDB Community Server instalado localmente. Não é usado MongoDB Atlas.
+- MongoDB local: Docker (via `docker-compose.yml`) ou MongoDB Community Server instalado. Não é usado MongoDB Atlas.
 - Para importação ou migração, mantenha uma cópia de segurança dos dados existentes.
 
 ## Executar localmente
@@ -74,6 +74,37 @@ npm run dev
 ```
 
 No PowerShell, use `Copy-Item .env.example .env.local`. O exemplo aponta para `http://localhost:3001`; ajuste `NEXT_PUBLIC_API_URL` apenas se a API estiver noutra porta. A aplicação fica disponível em <http://localhost:3000>. Para um build de produção, use `npm run build` e depois `npm start`.
+
+### Inicialização automática no Linux (e macOS)
+
+Pré-requisitos: Node.js 20.9+ e, de preferência, Docker com o plugin Compose (para o MongoDB). Na raiz do projeto:
+
+```bash
+chmod +x start-all.sh stop-all.sh   # só na primeira vez, se necessário
+./start-all.sh                      # sobe tudo e mostra os logs; Ctrl+C para API e frontend
+./start-all.sh --detach             # ou deixa tudo em segundo plano
+./stop-all.sh                       # para API, frontend e o MongoDB que o script subiu
+```
+
+O `start-all.sh`:
+
+1. confere a versão do Node.js;
+2. cria `api/.env` (com um `JWT_SECRET` aleatório) e `frontend/.env.local` a partir dos exemplos, se ainda não existirem;
+3. executa `npm ci` onde faltar `node_modules` — ou onde ele tiver sido copiado de um Windows, já que os binários nativos do Next.js não funcionam entre sistemas (`--install` força a reinstalação);
+4. usa o MongoDB que já estiver na porta 27017; senão sobe o container do `docker-compose.yml`; senão tenta um `mongod` local (`MONGO_MODE=docker` ou `MONGO_MODE=local` força um dos dois);
+5. importa os dados de demonstração e inicia API e frontend, com logs em `logs/api.log` e `logs/frontend.log`.
+
+#### MongoDB via Docker
+
+O `docker-compose.yml` da raiz sobe só o MongoDB 7, publicado em `127.0.0.1:27017` (o mesmo endereço do `api/.env.example`), com os dados no volume Docker `gestao-espacos_mongo-data`. Também pode ser usado sozinho, em qualquer sistema:
+
+```bash
+docker compose up -d     # sobe o MongoDB
+docker compose down      # para (os dados continuam no volume)
+docker compose down -v   # para e APAGA os dados
+```
+
+No Linux, se o Docker exigir `sudo`, adicione o usuário ao grupo `docker` (`sudo usermod -aG docker $USER`) e entre novamente na sessão.
 
 ### Inicialização automática no Windows
 
